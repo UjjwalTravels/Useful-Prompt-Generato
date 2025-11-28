@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptCraft - AI Prompt Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-magic"></i> PromptCraft</h1>
+        <select id="promptType">
+            <option value="coding">Coding Help</option>
+            <option value="writing">Content Writing</option>
+            <option value="study">Study Assistant</option>
+            <option value="creative">Creative Ideas</option>
+        </select>
+        <input type="text" id="userInput" placeholder="Describe what you need (e.g., 'Python: how to sort a dictionary by value')">
+        <button class="primary" onclick="generatePrompt()">
+            <i class="fas fa-wand-magic-sparkle"></i> Generate Smart Prompt
+        </button>
+        <div id="result"></div>
+        <button class="copy-btn" onclick="copyToClipboard()">
+            <i class="far fa-copy"></i> Copy Prompt
+        </button>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const promptTemplates = {
+            coding: "Act as an expert {language} developer. {input} Provide:\n1. The most efficient solution\n2. Explanation of the code\n3. Alternative approaches\n4. Time complexity analysis",
+            writing: "As a professional content writer with 10 years experience, {input}\n\nCreate:\n1. Engaging headline\n2. 3 subheadings\n3. 500-word article\n4. Call-to-action\n\nUse:\n- Simple language\n- Real-world examples\n- SEO best practices",
+            study: "Explain {input} to an 8th grade student using:\n1. Simple analogies\n2. Visual examples\n3. 3 key bullet points\n4. Common misconceptions to avoid\n\nFormat as:\n- Definition\n- Why it matters\n- How to remember",
+            creative: "Brainstorm 5 innovative ideas for {input} considering:\n1. Current tech trends\n2. User pain points\n3. Market opportunities\n\nFor each idea include:\n- 1-sentence description\n- Potential challenges\n- Required resources"
+        };
+
+        function generatePrompt() {
+            const type = document.getElementById("promptType").value;
+            const input = document.getElementById("userInput").value.trim();
+            const resultDiv = document.getElementById("result");
+
+            if (!input) {
+                showToast("Please describe what you need!", "error");
+                resultDiv.innerHTML = `<div class="error"><i class="fas fa-exclamation-circle"></i> Please describe what you need!</div>`;
+                return;
+            }
+
+            let prompt = promptTemplates[type];
+
+            if (type === "coding") {
+                const match = input.match(/^([a-zA-Z+#]+)\s*[:-]?\s*(.*)/);
+                if (match) {
+                    const language = match[1].trim();
+                    const task = match[2].trim();
+                    prompt = prompt.replace("{language}", language).replace("{input}", task);
+                } else {
+                    prompt = prompt.replace("{language}", "programming").replace("{input}", input);
+                }
+            } else {
+                prompt = prompt.replace("{input}", input);
+            }
+
+            resultDiv.innerHTML = `
+                <p><strong><i class="fas fa-robot"></i> Your AI-ready prompt:</strong></p>
+                <pre style="background:#f4f4f4;padding:15px;border-radius:8px;white-space:pre-wrap;">${prompt}</pre>
+                <p style="margin-top:10px;font-size:0.9em;color:#666;">
+                    <i class="fas fa-lightbulb"></i> Tip: Paste this into ChatGPT, Claude, or your favorite AI tool
+                </p>
+            `;
+        }
+
+        function copyToClipboard() {
+            const resultText = document.getElementById("result").innerText;
+            if (!resultText.trim()) {
+                showToast("Nothing to copy!", "error");
+                return;
+            }
+            
+            navigator.clipboard.writeText(resultText)
+                .then(() => showToast("Prompt copied to clipboard!", "success"))
+                .catch(err => showToast("Failed to copy: " + err, "error"));
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 3000);
+        }
+
+        // Allow generating with Enter key
+        document.getElementById("userInput").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                generatePrompt();
+            }
+        });
+    </script>
+</body>
+</html>
